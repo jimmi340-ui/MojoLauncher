@@ -49,13 +49,10 @@ configurations {
 
 android {
     namespace 'git.artdeell.mojo'
-
     compileSdk = 36
-
     lintOptions {
         abortOnError false
     }
-
     signingConfigs {
         customDebug {
             storeFile file("debug.keystore")
@@ -76,9 +73,8 @@ android {
             keyPassword System.getenv("MOJOPUB_KEYSTORE_PASSWORD")
         }
     }
-
     defaultConfig {
-        applicationId "git.artdeell.mjlaunch"
+        applicationId "com.jod.jodcraft"
         minSdkVersion 21
         targetSdkVersion 36
         versionCode getDateSeconds()
@@ -87,20 +83,16 @@ android {
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         resValue 'string', 'group_id', 'git.artdeell'
     }
-
     flavorDimensions  = ["runtime"]
-    
     productFlavors {
         full {
             dimension "runtime"
         }
-        
         noruntime {
             dimension "runtime"
             versionNameSuffix "-noruntime"
         }
     }
-
     buildTypes {
         debug {
             applicationIdSuffix '.debug'
@@ -108,8 +100,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue 'string', 'application_package', 'git.artdeell.mjlaunch.debug'
-            resValue 'string', 'storageProviderAuthorities', 'git.artdeell.mjlaunch.scoped.gamefolder.debug'
+            resValue 'string', 'application_package', 'com.jod.jodcraft.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.jod.jodcraft.scoped.gamefolder.debug'
         }
         proguard {
             initWith debug
@@ -121,7 +113,6 @@ android {
             initWith proguard
             debuggable false
         }
-
         release {
             // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
@@ -129,8 +120,8 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue 'string', 'storageProviderAuthorities', 'git.artdeell.mjlaunch.scoped.gamefolder'
-            resValue 'string', 'application_package', 'git.artdeell.mjlaunch'
+            resValue 'string', 'storageProviderAuthorities', 'com.jod.jodcraft.scoped.gamefolder'
+            resValue 'string', 'application_package', 'com.jod.jodcraft'
         }
         gplay {
             initWith release
@@ -143,33 +134,27 @@ android {
             matchingFallbacks += List.of("release")
         }
     }
-
     ndkVersion "29.0.14206865"
-
     externalNativeBuild {
         cmake {
             path file('src/main/jni/CMakeLists.txt')
         }
     }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-
     bundle {
         language {
             enableSplit = false
         }
     }
-
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
         }
         pickFirst '**/libbytehook.so'
     }
-
     buildFeatures {
         buildConfig true
     }
@@ -185,7 +170,6 @@ class AssetTaskRegistrar {
 
     AssetTaskRegistrar(Project project) {
         this.project = project
-
         targetDownloadDir = new File(project.projectDir, "build/intermediates/download_deps")
         projectJarDir = new File(project.projectDir, "build/intermediates/package_jar_deps")
         createDirectories targetDownloadDir
@@ -195,10 +179,8 @@ class AssetTaskRegistrar {
     def setVariant(variant) {
         variantName = variant.getName().capitalize()
         mergeAssetsTask = variant.getPreBuildProvider().get()
-
         targetAssetsDir = new File(project.projectDir, "build/intermediates/remote_asset_set/${variantName.toLowerCase()}/")
         createDirectories(targetAssetsDir)
-
         project.android.sourceSets[variant.getName()].assets.srcDirs += targetAssetsDir.absolutePath
     }
 
@@ -218,16 +200,13 @@ class AssetTaskRegistrar {
 
     private def onlineUnzipTask(String downloadUrl, String name, File targetExtractionDir) {
         createDirectories targetExtractionDir
-
         def downloadTarget = new File(targetDownloadDir, name)
-
         def dependencySuffix = "${name}${variantName}"
         def downloadTask = project.tasks.register("download${dependencySuffix}", Download) {
             src downloadUrl
             dest downloadTarget
             overwrite false
         }
-
         def unzipTask = project.tasks.register("unzip${dependencySuffix}", Copy) {
             from project.zipTree(downloadTarget)
             into targetExtractionDir
@@ -237,7 +216,7 @@ class AssetTaskRegistrar {
     }
 
     def onlineZipDependency(String downloadUrl, String name, String relativePath) {
-	    mergeAssetsTask.dependsOn(onlineUnzipTask downloadUrl, name, assetDestination(relativePath))
+        mergeAssetsTask.dependsOn(onlineUnzipTask(downloadUrl, name, assetDestination(relativePath)))
     }
 
     def projectJarDependency(Project targetProject, String relativePath) {
@@ -245,7 +224,6 @@ class AssetTaskRegistrar {
         def jarTargetDir = new File(projectJarDir, relativePath)
         createDirectories assetTargetDir
         createDirectories jarTargetDir
-
         def copyTaskName = "copyProjectJar${jarTargetDir.getName()}${variantName}"
         def copyTask = project.tasks.register(copyTaskName, Copy) {
             from jarTargetDir
@@ -258,9 +236,7 @@ class AssetTaskRegistrar {
             // Makes task search below work properly for fresh configurations.
             dependsOn ":${targetProject.name}:assemble"
         }
-
         mergeAssetsTask.dependsOn copyTask
-
         targetProject.tasks.withType(org.gradle.jvm.tasks.Jar.class).configureEach {
             it.destinationDirectory = jarTargetDir
         }
@@ -290,22 +266,16 @@ class AssetTaskRegistrar {
 
 afterEvaluate {
     def registrar = new AssetTaskRegistrar(project)
-
     android.applicationVariants.configureEach { variant ->
         registrar.setVariant(variant)
-
         registrar.projectJarDependency project(":forge_installer"), "components/forge_installer"
         registrar.projectJarDependency project(":NoBlocklist"), "components/noblocklist"
-
-		if (variant.getName().toLowerCase().contains("full")) {
+        if (variant.getName().toLowerCase().contains("full")) {
             registrar.jreRuntimeDependency 8, "components/jre"
         }
-        
-		def cacioJarUrl = "https://jitpack.io/com/github/MojoLauncher/%1\$s/%2\$s/%3\$s/%2\$s-%3\$s%4\$s.jar"
-
+        def cacioJarUrl = "https://jitpack.io/com/github/MojoLauncher/%1\$s/%2\$s/%3\$s/%2\$s-%3\$s%4\$s.jar"
         registrar.onlineJarDependency cacioJarUrl, "caciocavallo", "cacio-shared", "d0efb5aaba", "", "components/caciocavallo"
         registrar.onlineJarDependency cacioJarUrl, "caciocavallo", "cacio-androidnw", "d0efb5aaba", "", "components/caciocavallo"
-
         registrar.onlineJarDependency cacioJarUrl, "caciocavallo17", "cacio-tta", "-411454b006-1", "-jar-with-dependencies", "components/caciocavallo17"
     }
 }
@@ -319,29 +289,22 @@ dependencies {
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
     implementation 'androidx.annotation:annotation:1.10.0'
-
     implementation "androidx.constraintlayout:constraintlayout:2.2.1"
-
     implementation 'com.github.duanhong169:checkerboarddrawable:1.0.2'
     implementation 'com.github.PojavLauncherTeam:portrait-sdp:ed33e89cbc'
     implementation 'com.github.PojavLauncherTeam:portrait-ssp:6c02fd739b'
     implementation 'com.github.Mathias-Boulay:ExtendedView:1.0.0'
     implementation 'com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3'
     implementation 'com.github.Mathias-Boulay:virtual-joystick-android:1.14'
-
     // implementation 'com.intuit.sdp:sdp-android:1.0.5'
     // implementation 'com.intuit.ssp:ssp-android:1.0.5'
-
     implementation 'org.tukaani:xz:1.10'
     // Our version of exp4j can be built from source at
     // https://github.com/PojavLauncherTeam/exp4j
     implementation 'net.sourceforge.htmlcleaner:htmlcleaner:2.29'
-
     implementation 'com.github.MojoLauncher:alsoft-android-aar:f369161d5f'
-
     implementation project(":glfw:jni_bindings")
     implementation project(":sdl:jni_bindings")
     // implementation 'net.sourceforge.streamsupport:streamsupport-cfuture:1.7.0'
-
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
 }
