@@ -1,6 +1,43 @@
-<?xml version="1.0" encoding="utf-8" ?>
+ <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true" android:drawable="@drawable/mine_button_focused" />
-    <item android:state_enabled="false" android:drawable="@drawable/mine_button_focused" />
-    <item android:drawable="@drawable/mine_button_unfocused" />
+    <!-- Pressed state -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#16A34A"
+                android:endColor="#15803D"
+                android:type="linear" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#4ADE80" />
+        </shape>
+    </item>
+
+    <!-- Disabled state -->
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#2F3A46" />
+            <stroke
+                android:width="1dp"
+                android:color="#475569" />
+        </shape>
+    </item>
+
+    <!-- Normal state (Vibrant Emerald Green!) -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#22C55E"
+                android:endColor="#16A34A"
+                android:type="linear" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#86EFAC" />
+        </shape>
+    </item>
 </selector>
