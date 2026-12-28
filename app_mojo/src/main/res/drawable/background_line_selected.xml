@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <solid android:color="#2622C55E" />
             <stroke
-                android:width="@dimen/_2sdp"
-                android:color="@color/minebutton_color"/>
+                android:width="1.8dp"
+                android:color="@color/minebutton_color" />
         </shape>
     </item>
 </layer-list>
