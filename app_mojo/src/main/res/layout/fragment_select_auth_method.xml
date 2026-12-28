@@ -5,46 +5,83 @@
     android:layout_height="match_parent"
     android:background="@color/background_app"
     android:paddingHorizontal="@dimen/fragment_padding_medium">
+
     <androidx.constraintlayout.widget.ConstraintLayout
-        xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:background="@drawable/background_card"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="@dimen/padding_extra_extra_large">
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="28dp">
+
+        <ImageView
+            android:id="@+id/jodcraft_login_logo"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:contentDescription="JodCraftLauncher"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/jodcraft_login_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:letterSpacing="0.02"
+            android:text="JodCraftLauncher"
+            android:textColor="@color/primary_text"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/jodcraft_login_logo"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/jodcraft_login_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:letterSpacing="0.14"
+            android:text="SIGN IN TO PLAY"
+            android:textColor="@color/minebutton_color"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/jodcraft_login_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/button_microsoft_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_50sdp"
+            android:layout_marginTop="24dp"
             android:text="@string/auth_select_microsoft"
             android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginBottom="@dimen/_20sdp"
-            app:layout_constraintTop_toTopOf="parent"
-            />
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/jodcraft_login_subtitle" />
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/button_elyby_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_50sdp"
+            android:layout_marginTop="14dp"
             android:text="@string/auth_select_elyby"
             android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginTop="@dimen/_20sdp"
-            app:layout_constraintTop_toBottomOf="@+id/button_microsoft_authentication" />
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/button_microsoft_authentication" />
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/button_local_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_50sdp"
+            android:layout_marginTop="14dp"
             android:text="@string/auth_select_local"
             android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginTop="@dimen/_20sdp"
-            app:layout_constraintTop_toBottomOf="@+id/button_elyby_authentication" />
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/button_elyby_authentication" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>
