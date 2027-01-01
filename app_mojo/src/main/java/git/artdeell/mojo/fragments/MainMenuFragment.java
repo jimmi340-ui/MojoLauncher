@@ -3,9 +3,13 @@ package git.artdeell.mojo.fragments;
 import static git.artdeell.mojo.Tools.openPath;
 import static git.artdeell.mojo.Tools.shareLog;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -30,10 +34,21 @@ import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.FileUtils;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
+    private static final String CURRENT_VERSION = "v1.2.0";
+    private static final String LATEST_API = "https://api.github.com/repos/jimmi340-ui/JodCraftLauncher/releases/latest";
+    private static boolean sUpdateChecked = false;
+
     private mcVersionSpinner mVersionSpinner;
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data) -> {
@@ -72,6 +87,61 @@ public class MainMenuFragment extends Fragment {
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+
+        checkForUpdateOnce();
+    }
+
+    private void checkForUpdateOnce() {
+        if (sUpdateChecked) return;
+        sUpdateChecked = true;
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            BufferedReader reader = null;
+            try {
+                conn = (HttpURLConnection) new URL(LATEST_API).openConnection();
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                conn.setRequestProperty("User-Agent", "JodCraftLauncher/1.2 (Android)");
+                if (conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) return;
+                reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+                JSONObject json = new JSONObject(sb.toString());
+                String latestTag = json.optString("tag_name", "").trim();
+                if (!isNewerVersion(latestTag, CURRENT_VERSION)) return;
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("New Update: " + latestTag)
+                            .setMessage("A newer version of JodCraftLauncher is available. Download it from the official website?")
+                            .setPositiveButton("Update Now", (d, w) -> {
+                                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(ModrinthBrowserActivity.SITE_URL));
+                                startActivity(i);
+                            })
+                            .setNegativeButton("Later", null)
+                            .show();
+                });
+            } catch (Exception ignored) {
+            } finally {
+                try { if (reader != null) reader.close(); } catch (Exception ignored) {}
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
+    private boolean isNewerVersion(String latest, String current) {
+        if (latest == null || latest.isEmpty()) return false;
+        String[] a = latest.replaceFirst("^[vV]", "").split("\\.");
+        String[] b = current.replaceFirst("^[vV]", "").split("\\.");
+        int len = Math.max(a.length, b.length);
+        for (int i = 0; i < len; i++) {
+            int av = 0, bv = 0;
+            try { if (i < a.length) av = Integer.parseInt(a[i].replaceAll("[^0-9].*", "")); } catch (Exception ignored) {}
+            try { if (i < b.length) bv = Integer.parseInt(b[i].replaceAll("[^0-9].*", "")); } catch (Exception ignored) {}
+            if (av != bv) return av > bv;
+        }
+        return false;
     }
 
     private void openGameDirectory(Context context) {
