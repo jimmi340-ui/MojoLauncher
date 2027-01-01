@@ -104,7 +104,7 @@
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:screenOrientation="sensorLandscape" />
 
-        <activity
+        .
             android:name=".CustomControlsActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:exported="false"
@@ -144,7 +144,16 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software." />
         </service>
+        
+
+        <activity
+            android:name=".ModrinthBrowserActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
+            android:exported="false"
+            android:label="Mods &amp; Shaders"
+            android:windowSoftInputMode="adjustResize" />
     </application>
+    
 
     <queries>
         <package android:name="git.mojo.ffmpeg" />
