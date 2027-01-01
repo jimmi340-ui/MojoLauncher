@@ -89,10 +89,12 @@
             android:name=".FatalErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
+
         <activity
             android:name=".ShowErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
+
         <activity
             android:name=".ExitActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
@@ -104,7 +106,7 @@
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:screenOrientation="sensorLandscape" />
 
-        .
+        <activity
             android:name=".CustomControlsActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:exported="false"
@@ -122,6 +124,13 @@
             android:process=":game"
             android:screenOrientation="sensorLandscape" />
 
+        <activity
+            android:name=".ModrinthBrowserActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
+            android:exported="false"
+            android:label="Mods &amp; Shaders"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name=".utils.scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"
@@ -136,6 +145,7 @@
         <service
             android:name=".services.ProgressService"
             android:foregroundServiceType="dataSync" />
+
         <service
             android:name=".services.GameService"
             android:process=":game"
@@ -144,16 +154,7 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software." />
         </service>
-        
-
-        <activity
-            android:name=".ModrinthBrowserActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
-            android:exported="false"
-            android:label="Mods &amp; Shaders"
-            android:windowSoftInputMode="adjustResize" />
     </application>
-    
 
     <queries>
         <package android:name="git.mojo.ffmpeg" />
