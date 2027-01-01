@@ -518,3 +518,126 @@ public class ModrinthBrowserActivity extends AppCompatActivity {
             }
         });
     }
+private String httpGet(String urlStr) throws Exception {
+        HttpURLConnection conn = null;
+        BufferedReader reader = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setInstanceFollowRedirects(true);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(20000);
+            conn.setRequestProperty("User-Agent", "JodCraftLauncher/1.0 (Android)");
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) {
+                throw new Exception("HTTP " + code);
+            }
+            reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+            return sb.toString();
+        } finally {
+            try { if (reader != null) reader.close(); } catch (Exception ignored) {}
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private void postUi(Runnable action) {
+        mMainHandler.post(() -> {
+            if (!isFinishing() && (Build.VERSION.SDK_INT < 17 || !isDestroyed())) {
+                action.run();
+            }
+        });
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null && mSearchInput != null) {
+            imm.hideSoftInputFromWindow(mSearchInput.getWindowToken(), 0);
+        }
+    }
+
+    private GradientDrawable makeRounded(int fillColor, int strokeColor, int radiusDp, int strokeDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(fillColor);
+        d.setCornerRadius(dp(radiusDp));
+        d.setStroke(dp(strokeDp), strokeColor);
+        return d;
+    }
+
+    private GradientDrawable makeGradient(int topColor, int botColor, int strokeColor, int radiusDp, int strokeDp) {
+        GradientDrawable d = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{topColor, botColor});
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setCornerRadius(dp(radiusDp));
+        d.setStroke(dp(strokeDp), strokeColor);
+        return d;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private String formatDownloads(long count) {
+        if (count >= 1_000_000) return String.format(Locale.US, "%.1fM DL", count / 1_000_000.0);
+        if (count >= 1_000) return String.format(Locale.US, "%.1fK DL", count / 1_000.0);
+        return count + " DL";
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes >= 1024 * 1024) return String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+        if (bytes >= 1024) return String.format(Locale.US, "%d KB", bytes / 1024);
+        return bytes + " B";
+    }
+
+    private String joinArray(@Nullable JSONArray arr, int maxItems) {
+        if (arr == null || arr.length() == 0) return "";
+        StringBuilder sb = new StringBuilder();
+        int limit = Math.min(arr.length(), maxItems);
+        for (int i = 0; i < limit; i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(arr.optString(i));
+        }
+        if (arr.length() > maxItems) sb.append("...");
+        return sb.toString();
+    }
+
+    @Override
+    protected void onDestroy() {
+        mExecutor.shutdownNow();
+        super.onDestroy();
+    }
+
+    private static class ProjectItem {
+        final String projectId;
+        final String title;
+        final String author;
+        final String description;
+        final String projectType;
+        final long downloads;
+
+        ProjectItem(String projectId, String title, String author, String description, String projectType, long downloads) {
+            this.projectId = projectId;
+            this.title = title;
+            this.author = author;
+            this.description = description;
+            this.projectType = projectType;
+            this.downloads = downloads;
+        }
+    }
+
+    private static class VersionFile {
+        final String label;
+        final String url;
+        final String fileName;
+
+        VersionFile(String label, String url, String fileName) {
+            this.label = label;
+            this.url = url;
+            this.fileName = fileName;
+        }
+    }
+}
