@@ -131,6 +131,13 @@
             android:label="Mods &amp; Shaders"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".SkinStudioActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
+            android:exported="false"
+            android:label="Skin Studio"
+            android:screenOrientation="portrait" />
+
         <provider
             android:name=".utils.scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"
