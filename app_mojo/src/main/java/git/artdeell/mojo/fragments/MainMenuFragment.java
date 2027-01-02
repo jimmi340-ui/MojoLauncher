@@ -26,6 +26,7 @@ import com.kdt.mcgui.mcVersionSpinner;
 import git.artdeell.mojo.CustomControlsActivity;
 import git.artdeell.mojo.ModrinthBrowserActivity;
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.SkinStudioActivity;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.extra.ExtraConstants;
@@ -45,7 +46,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
-    private static final String CURRENT_VERSION = "v1.2.0";
+    private static final String CURRENT_VERSION = "v2.0.0";
     private static final String LATEST_API = "https://api.github.com/repos/jimmi340-ui/JodCraftLauncher/releases/latest";
     private static boolean sUpdateChecked = false;
 
@@ -64,6 +65,7 @@ public class MainMenuFragment extends Fragment {
         Button mNewsButton = view.findViewById(R.id.news_button);
         Button mDiscordButton = view.findViewById(R.id.social_media_button);
         Button mModsShadersButton = view.findViewById(R.id.mods_shaders_button);
+        Button mSkinStudioButton = view.findViewById(R.id.skin_studio_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
@@ -76,6 +78,9 @@ public class MainMenuFragment extends Fragment {
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
         if (mModsShadersButton != null) {
             mModsShadersButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), ModrinthBrowserActivity.class)));
+        }
+        if (mSkinStudioButton != null) {
+            mSkinStudioButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SkinStudioActivity.class)));
         }
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
@@ -101,7 +106,7 @@ public class MainMenuFragment extends Fragment {
                 conn = (HttpURLConnection) new URL(LATEST_API).openConnection();
                 conn.setConnectTimeout(8000);
                 conn.setReadTimeout(8000);
-                conn.setRequestProperty("User-Agent", "JodCraftLauncher/1.2 (Android)");
+                conn.setRequestProperty("User-Agent", "JodCraftLauncher/2.0 (Android)");
                 if (conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) return;
                 reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
                 StringBuilder sb = new StringBuilder();
