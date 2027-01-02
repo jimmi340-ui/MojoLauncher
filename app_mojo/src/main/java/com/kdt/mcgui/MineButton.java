@@ -1,15 +1,15 @@
 package com.kdt.mcgui;
 
-import android.content.*;
-import android.graphics.*;
+import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
-import android.util.*;
+import android.util.AttributeSet;
+import android.util.TypedValue;
 import androidx.core.content.res.ResourcesCompat;
 import git.artdeell.mojo.R;
 
 public class MineButton extends androidx.appcompat.widget.AppCompatButton {
-
     public MineButton(Context ctx) {
         this(ctx, null);
     }
@@ -23,34 +23,32 @@ public class MineButton extends androidx.appcompat.widget.AppCompatButton {
         setTypeface(ResourcesCompat.getFont(getContext(), R.font.noto_sans_bold));
         setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._13ssp));
         setTextColor(Color.WHITE);
-
         float d = getResources().getDisplayMetrics().density;
         float radius = 16f * d;
 
         GradientDrawable normal = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#22C55E"), Color.parseColor("#16A34A")}
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.parseColor("#F97316"), Color.parseColor("#EF4444")}
         );
         normal.setCornerRadius(radius);
-        normal.setStroke(Math.round(1.5f * d), Color.parseColor("#86EFAC"));
+        normal.setStroke(Math.round(1.5f * d), Color.parseColor("#F59E0B"));
 
         GradientDrawable pressed = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#16A34A"), Color.parseColor("#15803D")}
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.parseColor("#EA580C"), Color.parseColor("#DC2626")}
         );
         pressed.setCornerRadius(radius);
-        pressed.setStroke(Math.round(1.5f * d), Color.parseColor("#4ADE80"));
+        pressed.setStroke(Math.round(1.5f * d), Color.parseColor("#FBBF24"));
 
         GradientDrawable disabled = new GradientDrawable();
-        disabled.setColor(Color.parseColor("#2F3A46"));
+        disabled.setColor(Color.parseColor("#2A1F24"));
         disabled.setCornerRadius(radius);
-        disabled.setStroke(Math.round(1f * d), Color.parseColor("#475569"));
+        disabled.setStroke(Math.round(1f * d), Color.parseColor("#47282A"));
 
         StateListDrawable states = new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed}, pressed);
         states.addState(new int[]{-android.R.attr.state_enabled}, disabled);
         states.addState(new int[]{}, normal);
-
         setBackground(states);
     }
 }
